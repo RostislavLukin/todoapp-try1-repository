@@ -16,7 +16,7 @@ func (s *UsersService) CreateUser(
 
 	createdUser, err := s.repository.CreateUser(ctx, user)
 	if err != nil {
-		return domain.User{}, fmt.Errorf("repository create user", err)
+		return domain.User{}, fmt.Errorf("repository create user: %w", err)
 	}
 
 	return createdUser, nil

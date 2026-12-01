@@ -23,6 +23,10 @@ func NewHTTPResponseHandler(w http.ResponseWriter, l *logger.Logger) *HTTPRespon
 	}
 }
 
+func (h *HTTPResponseHandler) NoContentResponse() {
+	h.rw.WriteHeader(http.StatusNoContent)
+}
+
 func (h *HTTPResponseHandler) JSONResponse(response any, statusCode int) {
 	h.rw.WriteHeader(statusCode)
 	if err := json.NewEncoder(h.rw).Encode(response); err != nil {

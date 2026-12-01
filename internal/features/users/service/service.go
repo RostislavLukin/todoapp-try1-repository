@@ -14,6 +14,11 @@ type Repository interface {
 		ctx context.Context,
 		user domain.User,
 	) (domain.User, error)
+
+	DeleteUser(
+		ctx context.Context,
+		userID int,
+	) error
 }
 
 func NewUsersService(repo Repository) *UsersService {
