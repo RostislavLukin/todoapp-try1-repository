@@ -10,11 +10,14 @@ func (s *UsersService) CreateUser(
 	ctx context.Context,
 	user domain.User,
 ) (domain.User, error) {
-	// 1. validate userDomain
 	if err := user.Validate(); err != nil {
 		return domain.User{}, fmt.Errorf("validate user: %w", err)
 	}
 
-	// 2. if validate ok -> s.repository.CreateUser(..)
-	// return created user
+	createdUser, err := s.repository.CreateUser(ctx, user)
+	if err != nil {
+		return domain.User{}, fmt.Errorf("repository create user", err)
+	}
+
+	return createdUser, nil
 }

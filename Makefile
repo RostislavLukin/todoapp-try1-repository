@@ -28,7 +28,7 @@ migrate-create:
 		-seq "$(seq)"
 
 migrate-up:
-	@make migrate-actioin action=up
+	@make migrate-action action=up
 migrate-down:
 	@make migrate-action action=down
 migrate-action:
@@ -50,3 +50,8 @@ env-cleanup:
 	else \
 		echo "Отмена очистки файлов окружения."; \
 	fi
+
+todoapp-run:
+	@export POSTGRES_HOST=localhost && \
+	export LOGGER_FOLDER=${PROJECT_ROOT}/out/logs && \
+	go run ./cmd/todoapp/main.go

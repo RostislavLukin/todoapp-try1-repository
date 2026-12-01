@@ -30,7 +30,6 @@ func (h *HTTPResponseHandler) JSONResponse(response any, statusCode int) {
 			"write http response",
 			err,
 		)
-		return
 	}
 }
 
@@ -59,6 +58,8 @@ func (h *HTTPResponseHandler) ErrorResponse(msg string, err error) {
 		"message": msg,
 		"error":   err.Error(),
 	}
+
+	h.rw.WriteHeader(statusCode)
 
 	if err := json.NewEncoder(h.rw).Encode(response); err != nil {
 		h.log.Error(

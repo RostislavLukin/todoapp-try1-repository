@@ -1,4 +1,4 @@
-package users_transport_http
+package userstransporthttp
 
 import (
 	"net/http"
@@ -33,10 +33,11 @@ func (h *UsersHTTPHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
 		)
 		return
 	}
-
+	// пофиксить отсутствие записи статус кода в response writer
+	// а так же пофиксить неверный стату код в ответе клиенту
 	userDomain := domainFromDTO(req)
 
-	userDomain, err := h.userService.CreateUser(r.Context(), userDomain)
+	userDomain, err := h.usersService.CreateUser(r.Context(), userDomain)
 
 	if err != nil {
 		responseHandler.ErrorResponse(

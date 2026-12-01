@@ -14,6 +14,7 @@ type ResponseWriter struct {
 func NewResponseWriter(rw http.ResponseWriter) *ResponseWriter {
 	return &ResponseWriter{
 		ResponseWriter: rw,
+		statusCode:     statusCodeUninitialized,
 	}
 }
 

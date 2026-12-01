@@ -15,3 +15,9 @@ type Repository interface {
 		user domain.User,
 	) (domain.User, error)
 }
+
+func NewUsersService(repo Repository) *UsersService {
+	return &UsersService{
+		repository: repo,
+	}
+}

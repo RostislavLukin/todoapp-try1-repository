@@ -1,17 +1,35 @@
-package users_transport_http
+package userstransporthttp
 
 import (
 	"context"
+	"net/http"
 	"todoapp-try1/internal/core/domain"
+	httpserver "todoapp-try1/internal/core/transport/http/server"
 )
 
 type UsersHTTPHandler struct {
-	userService UserService
+	usersService UsersService
 }
 
-type UserService interface {
+type UsersService interface {
 	CreateUser(
 		ctx context.Context,
 		user domain.User,
 	) (domain.User, error)
+}
+
+func NewUsersHTTPHandler(usersService UsersService) *UsersHTTPHandler {
+	return &UsersHTTPHandler{
+		usersService: usersService,
+	}
+}
+
+func (h *UsersHTTPHandler) Routes() []httpserver.Route {
+	return []httpserver.Route{
+		{
+			Method:  http.MethodPost,
+			Path:    "/users",
+			Handler: h.CreateUser,
+		},
+	}
 }
