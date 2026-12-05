@@ -19,6 +19,11 @@ type Repository interface {
 		ctx context.Context,
 		userID int,
 	) error
+
+	GetUser(
+		ctx context.Context,
+		userID int,
+	) (domain.User, error)
 }
 
 func NewUsersService(repo Repository) *UsersService {

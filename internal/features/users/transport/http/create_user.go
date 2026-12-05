@@ -2,7 +2,6 @@ package userstransporthttp
 
 import (
 	"net/http"
-	"todoapp-try1/internal/core/domain"
 	"todoapp-try1/internal/core/logger"
 	"todoapp-try1/internal/core/transport/http/request"
 	"todoapp-try1/internal/core/transport/http/response"
@@ -13,12 +12,7 @@ type CreateUserRequest struct {
 	PhoneNumber *string `json:"phone_number" validate:"omitempty,min=10,max=15,startswith=+"`
 }
 
-type CreateUserResponse struct {
-	FullName    string  `json:"full_name"`
-	PhoneNumber *string `json:"phone_number"`
-	Version     int     `json:"version"`
-	ID          int     `json:"id"`
-}
+type CreateUserResponse UserResponse
 
 func (h *UsersHTTPHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
 	var req CreateUserRequest
@@ -47,24 +41,8 @@ func (h *UsersHTTPHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response := dtoFromDomain(userDomain)
+	response := CreateUserResponse(dtoFromDomain(userDomain))
 
 	responseHandler.JSONResponse(response, http.StatusCreated)
 
-}
-
-func domainFromDTO(dto CreateUserRequest) domain.User {
-	return domain.NewUserUninitialized(
-		dto.FullName,
-		dto.PhoneNumber,
-	)
-}
-
-func dtoFromDomain(domain domain.User) CreateUserResponse {
-	return CreateUserResponse{
-		FullName:    domain.FullName,
-		PhoneNumber: domain.PhoneNumber,
-		Version:     domain.Version,
-		ID:          domain.ID,
-	}
 }
