@@ -38,3 +38,19 @@ func dtoFromDomain(domain domain.User) UserResponse {
 		ID:          domain.ID,
 	}
 }
+
+func usersResponseFromDomains(domains []domain.User) []UserResponse {
+	usersResponse := make([]UserResponse, len(domains))
+
+	for i, domain := range domains {
+		usersResponse[i] = UserResponse{
+			FullName:    domain.FullName,
+			PhoneNumber: domain.PhoneNumber,
+			Version:     domain.Version,
+			ID:          domain.ID,
+		}
+	}
+
+	return usersResponse
+}
+

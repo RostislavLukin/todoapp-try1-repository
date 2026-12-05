@@ -6,13 +6,6 @@ import (
 	"todoapp-try1/internal/core/domain"
 )
 
-type UserModel struct {
-	FullName    string
-	PhoneNumber *string
-	Version     int
-	ID          int
-}
-
 func (r *UsersRepository) CreateUser(
 	ctx context.Context,
 	user domain.User,

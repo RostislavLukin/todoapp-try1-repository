@@ -24,6 +24,12 @@ type Repository interface {
 		ctx context.Context,
 		userID int,
 	) (domain.User, error)
+
+	GetUsers(
+		ctx context.Context,
+		limit *int,
+		offset *int,
+	) ([]domain.User, error)
 }
 
 func NewUsersService(repo Repository) *UsersService {

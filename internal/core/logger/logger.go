@@ -18,7 +18,7 @@ type Logger struct {
 
 func (l *Logger) With(fields ...zap.Field) *Logger {
 	return &Logger{
-		Logger: l.Logger.With(),
+		Logger: l.Logger.With(fields...),
 		File:   l.File,
 	}
 }
