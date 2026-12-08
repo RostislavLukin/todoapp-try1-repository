@@ -24,7 +24,7 @@ func (u *User) Validate() error {
 		)
 	}
 
-	if u.PhoneNumber == nil {
+	if u.PhoneNumber != nil {
 		phoneNumberLenth := len([]rune(*u.PhoneNumber))
 		if phoneNumberLenth < 10 || phoneNumberLenth > 15 {
 			return fmt.Errorf(
@@ -71,4 +71,56 @@ func NewUserUninitialized(
 		Version:     uninitializedVersion,
 		ID:          uninitializedID,
 	}
+}
+
+type UserPatch struct {
+	FullName    Nullable[string]
+	PhoneNumber Nullable[string]
+}
+
+func NewUserPatch(
+	fullName Nullable[string],
+	phoneNumber Nullable[string],
+) UserPatch {
+	return UserPatch{
+		FullName:    fullName,
+		PhoneNumber: phoneNumber,
+	}
+}
+
+func (p *UserPatch) Validate() error {
+	if p.FullName.Set && p.FullName.Value == nil {
+		return fmt.Errorf(
+			"'FullName' can't be patched to NULL: %w",
+			errorsgo.ErrInvalidArgument,
+		)
+	}
+
+	return nil
+}
+
+func (u *User) ApplyPatch(patch UserPatch) error {
+	if err := patch.Validate(); err != nil {
+		return fmt.Errorf("validate user patch: %w", err)
+	}
+
+	tmp := *u
+
+	if patch.FullName.Set {
+		tmp.FullName = *patch.FullName.Value
+	}
+
+	if patch.PhoneNumber.Set {
+		tmp.PhoneNumber = patch.PhoneNumber.Value
+	}
+
+	if err := tmp.Validate(); err != nil {
+		return fmt.Errorf(
+			"validate patched user: %w",
+			err,
+		)
+	}
+
+	*u = tmp
+	return nil
 }

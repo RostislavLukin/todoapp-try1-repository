@@ -30,6 +30,12 @@ type Repository interface {
 		limit *int,
 		offset *int,
 	) ([]domain.User, error)
+
+	PatchUser(
+		ctx context.Context,
+		userID int,
+		user domain.User,
+	) (domain.User, error)
 }
 
 func NewUsersService(repo Repository) *UsersService {

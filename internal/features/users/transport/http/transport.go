@@ -32,6 +32,12 @@ type UsersService interface {
 		limit *int,
 		offset *int,
 	) ([]domain.User, error)
+
+	PatchUser(
+		ctx context.Context,
+		userID int,
+		user domain.User,
+	) (domain.User, error)
 }
 
 func NewUsersHTTPHandler(usersService UsersService) *UsersHTTPHandler {
@@ -61,6 +67,11 @@ func (h *UsersHTTPHandler) Routes() []httpserver.Route {
 			Method:  http.MethodGet,
 			Path:    "/users",
 			Handler: h.GetUsers,
+		},
+		{
+			Method:  http.MethodPatch,
+			Path:    "/users/{id}",
+			Handler: h.PatchUser,
 		},
 	}
 }

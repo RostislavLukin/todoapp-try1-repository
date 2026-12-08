@@ -23,3 +23,12 @@ func userDomainsFromModels(models []UserModel) []domain.User {
 
 	return userDomains
 }
+
+func userDomainFromModel(userModel UserModel) domain.User {
+	return domain.NewUser(
+		userModel.FullName,
+		userModel.PhoneNumber,
+		userModel.Version,
+		userModel.ID,
+	)
+}
