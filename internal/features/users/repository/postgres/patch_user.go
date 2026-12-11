@@ -2,8 +2,11 @@ package userspostgres
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"todoapp-try1/internal/core/domain"
+	errorsgo "todoapp-try1/internal/core/errors.go"
+	repositorypostgres "todoapp-try1/internal/core/repository/postgres"
 )
 
 func (r *UsersRepository) PatchUser(
@@ -48,6 +51,15 @@ func (r *UsersRepository) PatchUser(
 		&userModel.FullName,
 		&userModel.PhoneNumber,
 	); err != nil {
+		if errors.Is(
+			err, repositorypostgres.ErrNoRows,
+		) {
+			return domain.User{}, fmt.Errorf(
+				"user with id='%d' concurently acessed: %w",
+				userID,
+				errorsgo.ErrConflict,
+			)
+		}
 		return domain.User{}, fmt.Errorf(
 			"scan row: %w",
 			err,

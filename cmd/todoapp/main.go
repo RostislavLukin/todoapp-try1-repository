@@ -7,7 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 	"todoapp-try1/internal/core/logger"
-	repositorypostgres "todoapp-try1/internal/core/repository/postgres"
+	pgxpool "todoapp-try1/internal/core/repository/postgres/pgx"
 	"todoapp-try1/internal/core/transport/http/middleware"
 	httpserver "todoapp-try1/internal/core/transport/http/server"
 	userspostgres "todoapp-try1/internal/features/users/repository/postgres"
@@ -37,8 +37,8 @@ func main() {
 
 	log.Debug("Initializing todo application layers...")
 
-	connPool, err := repositorypostgres.NewConnPool(
-		repositorypostgres.NewConfigMust(),
+	connPool, err := pgxpool.NewPool(
+		pgxpool.NewConfigMust(),
 		ctx,
 	)
 
@@ -55,8 +55,17 @@ func main() {
 
 	usersRoutes := usersTransport.Routes()
 
-	apiVersionRouters := httpserver.NewApiVersionRouter()
-	apiVersionRouters.RegisterRoutes(usersRoutes...)
+	apiVersionRouterV1 := httpserver.NewApiVersionRouter(
+		httpserver.APIVersion1,
+	)
+	// Example of usage apiVersionRouterV2 with separate Middlewares
+	// apiVersionRouterV2 := httpserver.NewApiVersionRouter(
+	// 	httpserver.APIVersion2,
+	// 	middleware.Dummy("api version v2 middleware"),
+	// )
+
+	apiVersionRouterV1.RegisterRoutes(usersRoutes...)
+	// apiVersionRouterV2.RegisterRoutes(usersRoutes...)
 
 	log.Debug("Initializing HTTP server...")
 
@@ -65,15 +74,15 @@ func main() {
 		log,
 		middleware.RequestID(),
 		middleware.Logger(log),
-		middleware.Panic(),
 		middleware.Trace(),
+		middleware.Panic(),
 	)
 
 	log.Debug("Registering API version routers in HTTP server...")
 
 	httpServer.RegisterAPIRouters(
-		httpserver.APIVersion1,
-		apiVersionRouters,
+		apiVersionRouterV1,
+		// apiVersionRouterV2,
 	)
 
 	if err := httpServer.Run(ctx); err != nil {

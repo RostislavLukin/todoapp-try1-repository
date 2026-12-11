@@ -1,4 +1,4 @@
-package utils
+package request
 
 import (
 	"fmt"
@@ -29,7 +29,11 @@ func getIntQueryParam(request *http.Request, key string) (*int, error) {
 }
 
 func GetLimitOffsetQueryParam(request *http.Request) (*int, *int, error) {
-	limit, err := getIntQueryParam(request, "limit")
+	const (
+		limitQueryParam  = "limit"
+		offsetQueryParam = "offset"
+	)
+	limit, err := getIntQueryParam(request, limitQueryParam)
 
 	if err != nil {
 		return nil, nil, fmt.Errorf(
@@ -38,7 +42,7 @@ func GetLimitOffsetQueryParam(request *http.Request) (*int, *int, error) {
 		)
 	}
 
-	offset, err := getIntQueryParam(request, "offset")
+	offset, err := getIntQueryParam(request, offsetQueryParam)
 
 	if err != nil {
 		return nil, nil, fmt.Errorf(

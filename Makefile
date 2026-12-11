@@ -45,7 +45,7 @@ env-cleanup:
 	@read -p "Опасность потери данных. Вы действительно хотите очистить файлы окружения? [y/N]:" ans; \
 	if [ "$$ans" = "y" ]; then \
 		docker compose down env-postgres port-forward && \
-		rm -rf pgdata && \
+		rm -rf ${PROJECT_ROOT}/pgdata && \
 		echo "Файлы окружения были удалены."; \
 	else \
 		echo "Отмена очистки файлов окружения."; \
@@ -54,4 +54,4 @@ env-cleanup:
 todoapp-run:
 	@export POSTGRES_HOST=localhost && \
 	export LOGGER_FOLDER=${PROJECT_ROOT}/out/logs && \
-	go run ./cmd/todoapp/main.go
+	go run ${PROJECT_ROOT}/cmd/todoapp/main.go

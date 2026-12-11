@@ -11,9 +11,23 @@ import (
 	"go.uber.org/zap/zapcore"
 )
 
+type loggerContextKey struct{}
+
+var (
+	logKey = loggerContextKey{}
+)
+
 type Logger struct {
 	*zap.Logger
 	File *os.File
+}
+
+func ToContext(ctx context.Context, log *Logger) context.Context {
+	return context.WithValue(
+		ctx,
+		logKey,
+		log,
+	)
 }
 
 func (l *Logger) With(fields ...zap.Field) *Logger {
@@ -24,7 +38,7 @@ func (l *Logger) With(fields ...zap.Field) *Logger {
 }
 
 func FromContext(ctx context.Context) *Logger {
-	log, ok := ctx.Value("log").(*Logger)
+	log, ok := ctx.Value(logKey).(*Logger)
 	if !ok {
 		panic("no logger in context")
 	}

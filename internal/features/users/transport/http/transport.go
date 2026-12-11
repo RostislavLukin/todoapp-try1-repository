@@ -67,6 +67,10 @@ func (h *UsersHTTPHandler) Routes() []httpserver.Route {
 			Method:  http.MethodGet,
 			Path:    "/users",
 			Handler: h.GetUsers,
+			// Example of usage Middleware on separate Route
+			// Middleware: []middleware.Middleware{
+			// 	middleware.Dummy("get users middleware"),
+			// },
 		},
 		{
 			Method:  http.MethodPatch,

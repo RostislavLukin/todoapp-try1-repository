@@ -3,8 +3,8 @@ package userstransporthttp
 import (
 	"net/http"
 	"todoapp-try1/internal/core/logger"
+	"todoapp-try1/internal/core/transport/http/request"
 	"todoapp-try1/internal/core/transport/http/response"
-	"todoapp-try1/internal/core/transport/http/utils"
 )
 
 type GetUserResponse UserResponse
@@ -16,7 +16,7 @@ func (h *UsersHTTPHandler) GetUser(rw http.ResponseWriter, r *http.Request) {
 	log := logger.FromContext(r.Context())
 	responseHandler := response.NewHTTPResponseHandler(rw, log)
 
-	userID, err := utils.GetIntPathValue(r, "id")
+	userID, err := request.GetIntPathValue(r, "id")
 
 	if err != nil {
 		responseHandler.ErrorResponse(

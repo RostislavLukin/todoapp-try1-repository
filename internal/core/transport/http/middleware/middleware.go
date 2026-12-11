@@ -1,7 +1,6 @@
 package middleware
 
 import (
-	"context"
 	"net/http"
 	"time"
 	"todoapp-try1/internal/core/logger"
@@ -40,31 +39,10 @@ func Logger(log *logger.Logger) Middleware {
 				zap.String("http_method", r.Method),
 			)
 
-			ctx := context.WithValue(r.Context(), "log", reqL)
+			ctx := logger.ToContext(r.Context(), reqL)
 
 			next.ServeHTTP(rw, r.WithContext(ctx))
 
-		})
-	}
-}
-
-func Panic() Middleware {
-	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
-			log := logger.FromContext(r.Context())
-			responseHandler := response.NewHTTPResponseHandler(rw, log)
-
-			defer func() {
-				p := recover()
-				if p != nil {
-					responseHandler.PanicResponse(
-						p,
-						"during HTTP request handle got unexpected panic",
-					)
-				}
-			}()
-
-			next.ServeHTTP(rw, r)
 		})
 	}
 }
@@ -86,8 +64,29 @@ func Trace() Middleware {
 			log.Debug(
 				">>> done HTTP request",
 				zap.Duration("latency", time.Time.Sub(time.Now(), before)),
-				zap.Int("status_code", responseWriter.GetStatusCodeOrPanic()),
+				zap.Int("status_code", responseWriter.GetStatusCode()),
 			)
+		})
+	}
+}
+
+func Panic() Middleware {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+			log := logger.FromContext(r.Context())
+			responseHandler := response.NewHTTPResponseHandler(rw, log)
+
+			defer func() {
+				p := recover()
+				if p != nil {
+					responseHandler.PanicResponse(
+						p,
+						"during HTTP request handle got unexpected panic",
+					)
+				}
+			}()
+
+			next.ServeHTTP(rw, r)
 		})
 	}
 }

@@ -8,7 +8,7 @@ import (
 
 type Config struct {
 	Folder string `envconfig:"FOLDER" required:"true"`
-	Level  string `envconfig:"LEVEL" required:"true"`
+	Level  string `envconfig:"LEVEL" default:"DEBUG"`
 }
 
 func NewConfig() (Config, error) {

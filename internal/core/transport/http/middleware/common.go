@@ -6,7 +6,7 @@ import (
 
 type Middleware func(http.Handler) http.Handler
 
-func ChainMiddleware(h http.Handler, middlewares []Middleware) http.Handler {
+func ChainMiddleware(h http.Handler, middlewares ...Middleware) http.Handler {
 	if len(middlewares) == 0 {
 		return h
 	}

@@ -3,15 +3,15 @@ package userstransporthttp
 import (
 	"net/http"
 	"todoapp-try1/internal/core/logger"
+	"todoapp-try1/internal/core/transport/http/request"
 	"todoapp-try1/internal/core/transport/http/response"
-	"todoapp-try1/internal/core/transport/http/utils"
 )
 
 func (h *UsersHTTPHandler) DeleteUser(rw http.ResponseWriter, r *http.Request) {
 	log := logger.FromContext(r.Context())
 	responseHandler := response.NewHTTPResponseHandler(rw, log)
 
-	id, err := utils.GetIntPathValue(r, "id")
+	id, err := request.GetIntPathValue(r, "id")
 	if err != nil {
 		responseHandler.ErrorResponse(
 			"failed get userID path value",

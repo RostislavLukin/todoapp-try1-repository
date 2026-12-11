@@ -10,7 +10,6 @@ import (
 	"todoapp-try1/internal/core/transport/http/request"
 	"todoapp-try1/internal/core/transport/http/response"
 	"todoapp-try1/internal/core/transport/http/types"
-	"todoapp-try1/internal/core/transport/http/utils"
 )
 
 type PatchUserRequest struct {
@@ -22,7 +21,7 @@ func (h *UsersHTTPHandler) PatchUser(rw http.ResponseWriter, r *http.Request) {
 	log := logger.FromContext(r.Context())
 	responseHandler := response.NewHTTPResponseHandler(rw, log)
 
-	userID, err := utils.GetIntPathValue(r, "id")
+	userID, err := request.GetIntPathValue(r, "id")
 
 	if err != nil {
 		responseHandler.ErrorResponse(
@@ -77,10 +76,10 @@ func (h *UsersHTTPHandler) PatchUser(rw http.ResponseWriter, r *http.Request) {
 	)
 }
 
-func userPatchFromRequest(p PatchUserRequest) domain.UserPatch {
+func userPatchFromRequest(request PatchUserRequest) domain.UserPatch {
 	return domain.NewUserPatch(
-		p.FullName.Nullable,
-		p.PhoneNumber.Nullable,
+		request.FullName.Nullable,
+		request.PhoneNumber.Nullable,
 	)
 }
 

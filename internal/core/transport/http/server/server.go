@@ -30,21 +30,20 @@ func NewHTTPServer(
 }
 
 func (s *HTTPServer) RegisterAPIRouters(
-	apiVersion APIVersion,
 	routers ...*APIVersionRouter,
 ) {
 	for _, router := range routers {
-		prefix := "/api/" + string(apiVersion)
+		prefix := "/api/" + string(router.apiVersion)
 
 		s.mux.Handle(
 			prefix+"/",
-			http.StripPrefix(prefix, router.mux),
+			http.StripPrefix(prefix, router.WithMiddleware()),
 		)
 	}
 }
 
 func (s *HTTPServer) Run(ctx context.Context) error {
-	mux := middleware.ChainMiddleware(s.mux, s.middleware)
+	mux := middleware.ChainMiddleware(s.mux, s.middleware...)
 	server := http.Server{
 		Addr:    s.config.Addr,
 		Handler: mux,

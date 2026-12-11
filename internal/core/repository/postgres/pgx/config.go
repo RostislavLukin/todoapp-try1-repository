@@ -1,4 +1,4 @@
-package repositorypostgres
+package pgxpool
 
 import (
 	"fmt"

@@ -6,8 +6,7 @@ import (
 	"fmt"
 	"todoapp-try1/internal/core/domain"
 	errorsgo "todoapp-try1/internal/core/errors.go"
-
-	"github.com/jackc/pgx/v5"
+	repositorypostgres "todoapp-try1/internal/core/repository/postgres"
 )
 
 func (r *UsersRepository) GetUser(
@@ -39,7 +38,7 @@ func (r *UsersRepository) GetUser(
 	)
 
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, repositorypostgres.ErrNoRows) {
 			return domain.User{}, fmt.Errorf(
 				"user with id=%d: %w",
 				userID,
