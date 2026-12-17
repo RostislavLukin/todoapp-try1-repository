@@ -7,6 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+	core_config "todoapp-try1/internal/core/config"
 	"todoapp-try1/internal/core/logger"
 	pgxpool "todoapp-try1/internal/core/repository/postgres/pgx"
 	"todoapp-try1/internal/core/transport/http/middleware"
@@ -21,12 +22,9 @@ import (
 	"go.uber.org/zap"
 )
 
-var (
-	timeZone = time.UTC
-)
-
 func main() {
-	time.Local = timeZone
+	cfg := core_config.NewConfigMust()
+	time.Local = cfg.TimeZone
 	ctx, cancel := signal.NotifyContext(
 		context.Background(),
 		syscall.SIGINT,
@@ -46,7 +44,7 @@ func main() {
 
 	defer log.Close()
 
-	log.Debug("application time zone", zap.Any("zone", timeZone))
+	log.Debug("application time zone", zap.Any("zone", time.Local))
 
 	log.Debug("Initializing todo application layers...")
 
