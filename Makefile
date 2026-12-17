@@ -51,7 +51,17 @@ env-cleanup:
 		echo "Отмена очистки файлов окружения."; \
 	fi
 
+logs-cleanup:
+	@read -p "Опасность потери данных. Вы действительно хотите очистить лог-файлы? [y/N]:" ans; \
+	if [ "$$ans" = "y" ]; then \
+		rm -rf ${PROJECT_ROOT}/out/logs && \
+		echo "Лог файлы удалены."; \
+	else \
+		echo "Отмена очистки лог-файлов."; \
+	fi
+
 todoapp-run:
 	@export POSTGRES_HOST=localhost && \
 	export LOGGER_FOLDER=${PROJECT_ROOT}/out/logs && \
 	go run ${PROJECT_ROOT}/cmd/todoapp/main.go
+

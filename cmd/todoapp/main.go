@@ -6,10 +6,15 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
+	core_config "todoapp-try1/internal/core/config"
 	"todoapp-try1/internal/core/logger"
 	pgxpool "todoapp-try1/internal/core/repository/postgres/pgx"
 	"todoapp-try1/internal/core/transport/http/middleware"
 	httpserver "todoapp-try1/internal/core/transport/http/server"
+	taskspostgres "todoapp-try1/internal/features/tasks/repository"
+	tasksservice "todoapp-try1/internal/features/tasks/service"
+	taskstransporthttp "todoapp-try1/internal/features/tasks/transport/http"
 	userspostgres "todoapp-try1/internal/features/users/repository/postgres"
 	usersservice "todoapp-try1/internal/features/users/service"
 	userstransporthttp "todoapp-try1/internal/features/users/transport/http"
@@ -18,6 +23,8 @@ import (
 )
 
 func main() {
+	cfg := core_config.NewConfigMust()
+	time.Local = cfg.TimeZone
 	ctx, cancel := signal.NotifyContext(
 		context.Background(),
 		syscall.SIGINT,
@@ -35,6 +42,10 @@ func main() {
 		os.Exit(1)
 	}
 
+	defer log.Close()
+
+	log.Debug("application time zone", zap.Any("zone", time.Local))
+
 	log.Debug("Initializing todo application layers...")
 
 	connPool, err := pgxpool.NewPool(
@@ -47,24 +58,34 @@ func main() {
 		os.Exit(1)
 	}
 
+	log.Debug("initializing feature", zap.String("feature", "users"))
+
 	usersRepo := userspostgres.NewUsersRepository(connPool)
 	usersService := usersservice.NewUsersService(usersRepo)
 	usersTransport := userstransporthttp.NewUsersHTTPHandler(usersService)
 
+	log.Debug("initializing feature", zap.String("feature", "tasks"))
+
+	tasksRepo := taskspostgres.NewTasksRepository(connPool)
+	tasksService := tasksservice.NewTasksService(tasksRepo)
+	tasksTransport := taskstransporthttp.NewTasksHTTPHandler(tasksService)
+
 	log.Debug("Initializing HTTP server routing...")
 
 	usersRoutes := usersTransport.Routes()
+	tasksRoutes := tasksTransport.Routes()
 
 	apiVersionRouterV1 := httpserver.NewApiVersionRouter(
 		httpserver.APIVersion1,
 	)
+
 	// Example of usage apiVersionRouterV2 with separate Middlewares
 	// apiVersionRouterV2 := httpserver.NewApiVersionRouter(
 	// 	httpserver.APIVersion2,
 	// 	middleware.Dummy("api version v2 middleware"),
 	// )
 
-	apiVersionRouterV1.RegisterRoutes(usersRoutes...)
+	apiVersionRouterV1.RegisterRoutes(usersRoutes, tasksRoutes)
 	// apiVersionRouterV2.RegisterRoutes(usersRoutes...)
 
 	log.Debug("Initializing HTTP server...")

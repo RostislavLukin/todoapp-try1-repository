@@ -2,6 +2,7 @@ package pgxpool
 
 import (
 	"errors"
+	"fmt"
 	repositorypostgres "todoapp-try1/internal/core/repository/postgres"
 
 	"github.com/jackc/pgx/v5"
@@ -17,12 +18,11 @@ type pgxRow struct {
 }
 
 func (r pgxRow) Scan(dest ...any) error {
+
 	err := r.Row.Scan(dest...)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return repositorypostgres.ErrNoRows
-		}
-		return err
+		return mapErrors(err)
+
 	}
 
 	return nil
@@ -30,4 +30,31 @@ func (r pgxRow) Scan(dest ...any) error {
 
 type pgxCommandTag struct {
 	pgconn.CommandTag
+}
+
+func mapErrors(err error) error {
+	const (
+		pgxViolatesForeignKeyErrorCode = "23503"
+	)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		return repositorypostgres.ErrNoRows
+	}
+	var pgErr *pgconn.PgError
+
+	if errors.As(err, &pgErr) {
+		if pgErr.Code == pgxViolatesForeignKeyErrorCode {
+			return fmt.Errorf(
+				"%v: %w",
+				err,
+				repositorypostgres.ErrViolatesForeignKey,
+			)
+		}
+	}
+
+	return fmt.Errorf(
+		"%v: %w",
+		err,
+		repositorypostgres.ErrUnknown,
+	)
 }

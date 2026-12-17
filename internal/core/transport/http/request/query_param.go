@@ -7,7 +7,12 @@ import (
 	errorsgo "todoapp-try1/internal/core/errors.go"
 )
 
-func getIntQueryParam(request *http.Request, key string) (*int, error) {
+const (
+	limitQueryParam  = "limit"
+	offsetQueryParam = "offset"
+)
+
+func GetIntQueryParam(request *http.Request, key string) (*int, error) {
 	strParam := request.URL.Query().Get(key)
 
 	if strParam == "" {
@@ -29,11 +34,8 @@ func getIntQueryParam(request *http.Request, key string) (*int, error) {
 }
 
 func GetLimitOffsetQueryParam(request *http.Request) (*int, *int, error) {
-	const (
-		limitQueryParam  = "limit"
-		offsetQueryParam = "offset"
-	)
-	limit, err := getIntQueryParam(request, limitQueryParam)
+
+	limit, err := GetIntQueryParam(request, limitQueryParam)
 
 	if err != nil {
 		return nil, nil, fmt.Errorf(
@@ -42,7 +44,7 @@ func GetLimitOffsetQueryParam(request *http.Request) (*int, *int, error) {
 		)
 	}
 
-	offset, err := getIntQueryParam(request, offsetQueryParam)
+	offset, err := GetIntQueryParam(request, offsetQueryParam)
 
 	if err != nil {
 		return nil, nil, fmt.Errorf(

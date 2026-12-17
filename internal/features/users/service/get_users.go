@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"todoapp-try1/internal/core/domain"
+	errorsgo "todoapp-try1/internal/core/errors.go"
 )
 
 func (s *UsersService) GetUsers(
@@ -11,6 +12,20 @@ func (s *UsersService) GetUsers(
 	limit *int,
 	offset *int,
 ) ([]domain.User, error) {
+	if limit != nil && *limit < 0 {
+		return nil, fmt.Errorf(
+			"'limit' must be non-negative: %w",
+			errorsgo.ErrInvalidArgument,
+		)
+	}
+
+	if offset != nil && *offset < 0 {
+		return nil, fmt.Errorf(
+			"'offset' must be non negative: %w",
+			errorsgo.ErrInvalidArgument,
+		)
+	}
+
 	users, err := s.repository.GetUsers(ctx, limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("failed get users from repository: %w", err)
