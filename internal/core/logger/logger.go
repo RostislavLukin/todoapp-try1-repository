@@ -45,6 +45,10 @@ func FromContext(ctx context.Context) *Logger {
 	return log
 }
 
+func (l *Logger) Close() {
+	l.File.Close()
+}
+
 func NewLogger(config Config) (*Logger, error) {
 	logLvl := zap.NewAtomicLevel()
 

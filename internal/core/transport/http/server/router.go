@@ -38,13 +38,15 @@ func (r *APIVersionRouter) WithMiddleware() http.Handler {
 	)
 }
 
-func (r *APIVersionRouter) RegisterRoutes(routes ...Route) {
-	for _, route := range routes {
-		pattern := fmt.Sprintf("%s %s", route.Method, route.Path)
-		r.mux.Handle(
-			pattern,
-			route.WithMiddleware(),
-		)
+func (r *APIVersionRouter) RegisterRoutes(routes ...[]Route) {
+	for _, routeArr := range routes {
+		for _, route := range routeArr {
+			pattern := fmt.Sprintf("%s %s", route.Method, route.Path)
+			r.mux.Handle(
+				pattern,
+				route.WithMiddleware(),
+			)
+		}
 	}
 
 }
