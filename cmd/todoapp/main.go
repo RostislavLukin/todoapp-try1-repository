@@ -12,6 +12,9 @@ import (
 	pgxpool "todoapp-try1/internal/core/repository/postgres/pgx"
 	"todoapp-try1/internal/core/transport/http/middleware"
 	httpserver "todoapp-try1/internal/core/transport/http/server"
+	statistics_postgres_repository "todoapp-try1/internal/features/statistics/repository"
+	statistics_service "todoapp-try1/internal/features/statistics/service"
+	statistics_transport_http "todoapp-try1/internal/features/statistics/transport/http"
 	taskspostgres "todoapp-try1/internal/features/tasks/repository"
 	tasksservice "todoapp-try1/internal/features/tasks/service"
 	taskstransporthttp "todoapp-try1/internal/features/tasks/transport/http"
@@ -70,10 +73,17 @@ func main() {
 	tasksService := tasksservice.NewTasksService(tasksRepo)
 	tasksTransport := taskstransporthttp.NewTasksHTTPHandler(tasksService)
 
+	log.Debug("initializing feature", zap.String("feature", "statistics"))
+
+	statisticsRepo := statistics_postgres_repository.NewStatisticsRepository(connPool)
+	statisticsService := statistics_service.NewStatisticsService(statisticsRepo)
+	statisticsTransport := statistics_transport_http.NewStatisticsHTTPHandler(statisticsService)
+
 	log.Debug("Initializing HTTP server routing...")
 
 	usersRoutes := usersTransport.Routes()
 	tasksRoutes := tasksTransport.Routes()
+	statisticsRoutes := statisticsTransport.Routes()
 
 	apiVersionRouterV1 := httpserver.NewApiVersionRouter(
 		httpserver.APIVersion1,
@@ -85,7 +95,11 @@ func main() {
 	// 	middleware.Dummy("api version v2 middleware"),
 	// )
 
-	apiVersionRouterV1.RegisterRoutes(usersRoutes, tasksRoutes)
+	apiVersionRouterV1.RegisterRoutes(
+		usersRoutes,
+		tasksRoutes,
+		statisticsRoutes,
+	)
 	// apiVersionRouterV2.RegisterRoutes(usersRoutes...)
 
 	log.Debug("Initializing HTTP server...")
